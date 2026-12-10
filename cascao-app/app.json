@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "CasCão",
+    "slug": "cascao-app",
+    "version": "1.1.0",
+    "orientation": "portrait",
+    "platforms": ["web", "android"],
+    "web": {
+      "bundler": "metro"
+    },
+    "android": {
+      "package": "com.cascao.app",
+      "permissions": ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"]
+    }
+  }
+}
