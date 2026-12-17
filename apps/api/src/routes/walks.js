@@ -57,9 +57,15 @@ router.post('/', async (req, res, next) => {
   const todayParts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
   const todayValues = Object.fromEntries(todayParts.map((part) => [part.type, part.value]));
   const today = todayValues.year + '-' + todayValues.month + '-' + todayValues.day;
-  if (data.data < today) return res.status(400).json({ ok: false, message: 'A data do passeio não pode estar no passado' });
-  const client = await pool.connect();
+  const timeParts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+  const timeValues = Object.fromEntries(timeParts.map((part) => [part.type, part.value]));
+  const currentTime = timeValues.hour + ':' + timeValues.minute;
+  if (data.data < today || (data.data === today && data.horaInicio <= currentTime)) {
+    return res.status(400).json({ ok: false, message: 'Escolha uma data e um horário futuros' });
+  }
+  let client;
   try {
+    client = await pool.connect();
     await client.query('BEGIN');
     // Serializa reservas do mesmo profissional para evitar duas confirmações exclusivas simultâneas.
     await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [data.dogwalkerId]);
@@ -102,10 +108,10 @@ router.post('/', async (req, res, next) => {
     await client.query('COMMIT');
     res.status(201).json({ ok: true, data: created.rows[0] });
   } catch (error) {
-    await client.query('ROLLBACK');
+    if (client) { try { await client.query('ROLLBACK'); } catch {} }
     next(error);
   } finally {
-    client.release();
+    if (client) client.release();
   }
 });
 
@@ -140,8 +146,9 @@ router.put('/:id/respond', async (req, res, next) => {
   const decision = req.body.decision;
   if (!['accept', 'reject'].includes(decision)) return res.status(400).json({ ok: false, message: 'decision deve ser accept ou reject' });
 
-  const client = await pool.connect();
+  let client;
   try {
+    client = await pool.connect();
     await client.query('BEGIN');
     await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [req.user.id]);
     const pending = await client.query(
@@ -173,10 +180,10 @@ router.put('/:id/respond', async (req, res, next) => {
     await client.query('COMMIT');
     res.json({ ok: true, data: updated.rows[0] });
   } catch (error) {
-    await client.query('ROLLBACK');
+    if (client) { try { await client.query('ROLLBACK'); } catch {} }
     next(error);
   } finally {
-    client.release();
+    if (client) client.release();
   }
 });
 
