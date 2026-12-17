@@ -19,7 +19,7 @@ docker compose ps
 docker compose logs -f api
 ```
 
-Acesse o app web em http://localhost:8080, a API em http://localhost:3000/health e o PostgreSQL em localhost:5432. Os dados do PostgreSQL persistem no volume `cascao_pgdata`.
+Acesse o app web em http://localhost:8080, a API em http://localhost:3000/health e o PostgreSQL em localhost:5433. Os dados do PostgreSQL persistem no volume `cascao_pgdata`.
 
 ### Serviços do Docker Compose
 
