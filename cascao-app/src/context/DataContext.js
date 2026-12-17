@@ -11,7 +11,7 @@ const nivelOut=v=>({Baixo:'baixo','Médio':'medio',Alto:'alto'}[v]||String(v||'m
 const porteIn=v=>({pequeno:'Pequeno',medio:'Médio',grande:'Grande'}[v]||v||'Médio');
 const nivelIn=v=>({baixo:'Baixo',medio:'Médio',alto:'Alto'}[v]||v||'Médio');
 function mapDog(d){return {...d,porte:porteIn(d.porte),nivelEnergia:nivelIn(d.nivelEnergia),tutorId:d.tutorId};}
-function mapWalker(d){return {...d,notaMedia:Number(d.notaMedia||0),totalAvaliacoes:Number(d.totalAvaliacoes||0),precoBase:Number(d.precoBase??30),areaAtuacao:d.areaAtuacao||d.cidade||'',experiencia:d.experiencia||'Informações não cadastradas.'};}
+function mapWalker(d){return {...d,notaMedia:Number(d.notaMedia||0),totalAvaliacoes:Number(d.totalAvaliacoes||0),precoBase:Number(d.precoBase??30),areaAtuacao:d.areaAtuacao||d.cidade||'',experiencia:d.experiencia||'Informações não cadastradas.',avaliacoes:Array.isArray(d.avaliacoes)?d.avaliacoes:[]};}
 function mapWalk(w,user){
  return {...w,tutorNome:w.tutorNome||'',dogwalkerNome:w.dogwalkerNome||'',caoNome:w.caoNome||'',caoPorte:porteIn(w.caoPorte),caoEnergia:nivelIn(w.caoEnergia),duracao:Number(w.duracao),valor:Number(w.valor||0),exclusividade:!!w.exclusividade,avaliacaoTutor:w.avaliacaoTutor||null,avaliacaoDogwalker:w.avaliacaoDogwalker||null};
 }
