@@ -10,7 +10,7 @@ async function seed(){
   for(const u of users){
     const hash=await bcrypt.hash(u.senha,12);
     const r=await pool.query(`INSERT INTO usuarios(nome,email,senha_hash,telefone,cidade,tipo) VALUES($1,$2,$3,$4,'Dois Vizinhos',$5)
-      ON CONFLICT(email) DO UPDATE SET nome=EXCLUDED.nome RETURNING id,tipo`,[u.nome,u.email,hash,u.telefone,u.tipo]);
+      ON CONFLICT(email) DO UPDATE SET nome=EXCLUDED.nome,cidade=EXCLUDED.cidade RETURNING id,tipo`,[u.nome,u.email,hash,u.telefone,u.tipo]);
     if(u.tipo==='tutor') await pool.query('INSERT INTO tutores(usuario_id) VALUES($1) ON CONFLICT DO NOTHING',[r.rows[0].id]);
     else await pool.query("INSERT INTO dogwalkers(usuario_id,area_atuacao,experiencia,preco_base) VALUES($1,'Centro, Dois Vizinhos','Perfil demonstrativo para testes',30) ON CONFLICT(usuario_id) DO NOTHING",[r.rows[0].id]);
   }
