@@ -7,7 +7,6 @@ import { useData } from '../../context/DataContext';
 import { colors, spacing, typography } from '../../constants/theme';
 
 const ORDENS = [
-  { value: 'distancia', label: 'Mais próximos' },
   { value: 'nota', label: 'Melhor avaliados' },
   { value: 'preco', label: 'Menor preço' },
 ];
@@ -15,7 +14,7 @@ const ORDENS = [
 export default function HomeScreen({ navigation }) {
   const { dogwalkers } = useData();
   const [busca, setBusca] = useState('');
-  const [ordem, setOrdem] = useState('distancia');
+  const [ordem, setOrdem] = useState('nota');
 
   const lista = useMemo(() => {
     const termo = busca.trim().toLowerCase();
@@ -25,13 +24,13 @@ export default function HomeScreen({ navigation }) {
     return [...filtrada].sort((a, b) => {
       if (ordem === 'nota') return b.notaMedia - a.notaMedia;
       if (ordem === 'preco') return a.precoBase - b.precoBase;
-      return a.distanciaKm - b.distanciaKm;
+      return b.notaMedia - a.notaMedia;
     });
   }, [dogwalkers, busca, ordem]);
 
   return (
     <View style={styles.container}>
-      <Field placeholder="Buscar por nome ou região" value={busca} onChangeText={setBusca} />
+      <Field placeholder="Buscar por nome ou bairro/região" value={busca} onChangeText={setBusca} />
       <ChipSelect options={ORDENS} value={ordem} onChange={setOrdem} />
 
       <FlatList
