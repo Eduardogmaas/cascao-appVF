@@ -42,7 +42,7 @@ export default function ScheduleWalkScreen({ route, navigation }) {
     );
   }
 
-  const valorBase = Math.round((dogWalker.precoBase * duracao) / 30);
+  const valorBase = Number(((dogWalker.precoBase * duracao) / 30).toFixed(2));
   const valorTotal = valorBase + (exclusividade ? ADICIONAL_EXCLUSIVIDADE : 0);
 
   async function handleConfirm() {
