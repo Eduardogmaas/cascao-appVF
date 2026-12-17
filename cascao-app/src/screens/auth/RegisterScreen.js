@@ -29,7 +29,7 @@ export default function RegisterScreen({ route }) {
 
     setLoading(true);
     try {
-      await register({ nome, email, telefone, senha, tipo, cidade, areaAtuacao: areaAtuacao.trim() || cidade.trim(), experiencia, precoBase: Number(precoBase) || 30 });
+      await register({ nome, email, telefone, senha, tipo, cidade, areaAtuacao: areaAtuacao.trim() || cidade.trim(), experiencia, precoBase: Number.isFinite(Number(precoBase)) ? Number(precoBase) : 30 });
       // A navegação para a área logada é automática (AppNavigator observa a sessão).
     } catch (error) {
       showAlert('Erro ao cadastrar', error.message);
