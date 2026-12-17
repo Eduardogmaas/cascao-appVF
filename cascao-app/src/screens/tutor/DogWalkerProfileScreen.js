@@ -27,18 +27,17 @@ export default function DogWalkerProfileScreen({ route, navigation }) {
       <View style={styles.ratingRow}>
         <RatingStars value={dogWalker.notaMedia} size={20} />
         <Text style={styles.ratingText}>
-          {dogWalker.notaMedia.toFixed(1)} ({dogWalker.totalAvaliacoes} avaliações)
+          {Number(dogWalker.notaMedia).toFixed(1)} ({Number(dogWalker.totalAvaliacoes || 0)} avaliações)
         </Text>
       </View>
 
+      <Text style={styles.label}>Cidade</Text>
+      <Text style={styles.value}>{dogWalker.cidade}</Text>
       <Text style={styles.label}>Área de atuação</Text>
       <Text style={styles.value}>{dogWalker.areaAtuacao}</Text>
 
       <Text style={styles.label}>Experiência</Text>
       <Text style={styles.value}>{dogWalker.experiencia}</Text>
-
-      <Text style={styles.label}>Distância</Text>
-      <Text style={styles.value}>{dogWalker.distanciaKm.toFixed(1)} km de você</Text>
 
       <Text style={styles.label}>Valor base</Text>
       <Text style={styles.value}>R$ {dogWalker.precoBase},00 por passeio de 30 min (pagamento combinado direto com o DogWalker)</Text>
