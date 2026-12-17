@@ -34,7 +34,9 @@ router.get('/history',async(req,res,next)=>{
     const column=req.user.tipo==='tutor'?'p.tutor_id':'p.dogwalker_id';
     const r=await pool.query(`SELECT p.id,p.tutor_id AS "tutorId",p.dogwalker_id AS "dogwalkerId",p.cao_id AS "caoId",
       c.nome AS "caoNome",c.porte AS "caoPorte",c.nivel_energia AS "caoEnergia",c.restricoes AS "caoRestricoes",tu.nome AS "tutorNome",u.nome AS "dogwalkerNome",p.data_passeio AS data,p.hora_inicio AS "horaInicio",
-      p.duracao_minutos AS duracao,p.local_encontro AS local,p.status,p.exclusividade,p.valor
+      p.duracao_minutos AS duracao,p.local_encontro AS local,p.status,p.exclusividade,p.valor,
+      (SELECT json_build_object('nota',a.nota,'comentario',a.comentario) FROM avaliacoes a WHERE a.passeio_id=p.id AND a.autor_id=p.tutor_id) AS "avaliacaoTutor",
+      (SELECT json_build_object('nota',a.nota,'comentario',a.comentario) FROM avaliacoes a WHERE a.passeio_id=p.id AND a.autor_id=p.dogwalker_id) AS "avaliacaoDogwalker"
       FROM passeios p JOIN caes c ON c.id=p.cao_id JOIN usuarios u ON u.id=p.dogwalker_id JOIN usuarios tu ON tu.id=p.tutor_id
       WHERE ${column}=$1 AND p.status <> 'cancelado' ORDER BY p.data_passeio DESC,p.hora_inicio DESC`,[req.user.id]);
     res.json({ok:true,data:r.rows});
