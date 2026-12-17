@@ -20,8 +20,8 @@ router.post('/',async(req,res,next)=>{
     const d=p.data;
     const dog=await pool.query('SELECT id FROM caes WHERE id=$1 AND tutor_id=$2',[d.caoId,req.user.id]);
     if(!dog.rowCount)return res.status(404).json({ok:false,message:'Cão não encontrado para este tutor'});
-    const dw=await pool.query('SELECT usuario_id FROM dogwalkers WHERE usuario_id=$1',[d.dogwalkerId]);
-    if(!dw.rowCount)return res.status(404).json({ok:false,message:'DogWalker não encontrado'});
+    const dw=await pool.query('SELECT u.id FROM dogwalkers d JOIN usuarios u ON u.id=d.usuario_id WHERE u.id=$1 AND lower(trim(u.cidade))=lower(trim($2))',[d.dogwalkerId,req.user.cidade]);
+    if(!dw.rowCount)return res.status(404).json({ok:false,message:'DogWalker não encontrado na sua cidade'});
     const r=await pool.query(`INSERT INTO passeios(tutor_id,dogwalker_id,cao_id,data_passeio,hora_inicio,duracao_minutos,local_encontro,exclusividade,valor)
       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)
       RETURNING id,tutor_id AS "tutorId",dogwalker_id AS "dogwalkerId",cao_id AS "caoId",data_passeio AS data,hora_inicio AS "horaInicio",duracao_minutos AS duracao,local_encontro AS local,status,exclusividade,valor`,
