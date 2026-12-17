@@ -11,7 +11,7 @@ const nivelOut=v=>({Baixo:'baixo','Médio':'medio',Alto:'alto'}[v]||String(v||'m
 const porteIn=v=>({pequeno:'Pequeno',medio:'Médio',grande:'Grande'}[v]||v||'Médio');
 const nivelIn=v=>({baixo:'Baixo',medio:'Médio',alto:'Alto'}[v]||v||'Médio');
 function mapDog(d){return {...d,porte:porteIn(d.porte),nivelEnergia:nivelIn(d.nivelEnergia),tutorId:d.tutorId};}
-function mapWalker(d){return {...d,notaMedia:Number(d.notaMedia||0),totalAvaliacoes:Number(d.totalAvaliacoes||0),precoBase:Number(d.precoBase||30),areaAtuacao:d.areaAtuacao||d.cidade||'',experiencia:d.experiencia||'Informações não cadastradas.'};}
+function mapWalker(d){return {...d,notaMedia:Number(d.notaMedia||0),totalAvaliacoes:Number(d.totalAvaliacoes||0),precoBase:Number(d.precoBase??30),areaAtuacao:d.areaAtuacao||d.cidade||'',experiencia:d.experiencia||'Informações não cadastradas.'};}
 function mapWalk(w,user){
  return {...w,tutorNome:w.tutorNome||'',dogwalkerNome:w.dogwalkerNome||'',caoNome:w.caoNome||'',caoPorte:porteIn(w.caoPorte),caoEnergia:nivelIn(w.caoEnergia),duracao:Number(w.duracao),valor:Number(w.valor||0),exclusividade:!!w.exclusividade,avaliacaoTutor:w.avaliacaoTutor||null,avaliacaoDogwalker:w.avaliacaoDogwalker||null};
 }
@@ -55,7 +55,6 @@ export function DataProvider({children}){
  },[refresh]);
  const setWalkStatus=useCallback(async(id,status)=>{
   const token=await authService.getToken();
-  const current=data.walks.find(w=>w.id===id);
   if(status==='aceito'||status==='recusado') await api.put('/walks/'+id+'/respond',{decision:status==='aceito'?'accept':'reject'},token);
   else if(status==='em_andamento') await api.put('/walks/'+id+'/start',{},token);
   else if(status==='realizado') await api.put('/walks/'+id+'/finish',{},token);
