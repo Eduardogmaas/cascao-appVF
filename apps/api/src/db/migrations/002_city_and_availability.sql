@@ -21,3 +21,10 @@ DELETE FROM disponibilidades a USING disponibilidades b
 WHERE a.dogwalker_id=b.dogwalker_id AND a.dia_semana=b.dia_semana AND a.id>b.id;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_disponibilidade_dia ON disponibilidades(dogwalker_id,dia_semana);
 CREATE INDEX IF NOT EXISTS idx_usuarios_cidade_tipo ON usuarios(cidade,tipo);
+
+-- Disponibilidade inicial para profissionais existentes: dias úteis ativos.
+INSERT INTO disponibilidades(dogwalker_id,dia_semana,disponivel)
+SELECT d.usuario_id, dias.dia, dias.dia NOT IN ('sabado','domingo')
+FROM dogwalkers d
+CROSS JOIN (VALUES ('segunda'),('terca'),('quarta'),('quinta'),('sexta'),('sabado'),('domingo')) AS dias(dia)
+ON CONFLICT(dogwalker_id,dia_semana) DO NOTHING;
