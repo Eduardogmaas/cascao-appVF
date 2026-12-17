@@ -14,6 +14,7 @@ const GRUPOS = [
   { status: 'em_andamento', titulo: 'Em andamento' },
   { status: 'aceito', titulo: 'Confirmados' },
   { status: 'realizado', titulo: 'Realizados' },
+  { status: 'recusado', titulo: 'Solicitações recusadas' },
 ];
 
 export default function DogWalkerWalksScreen() {
