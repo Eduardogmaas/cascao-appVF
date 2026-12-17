@@ -1,0 +1,11 @@
+node_modules
+.expo
+.expo-shared
+dist
+web-build
+.env
+.env.local
+.env.*.local
+.git
+npm-debug.*
+.DS_Store
