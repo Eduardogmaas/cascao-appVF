@@ -11,12 +11,12 @@ import { colors } from './src/constants/theme';
 export default function App() {
   const app = (
     <SafeAreaProvider>
-      <DataProvider>
-        <AuthProvider>
+      <AuthProvider>
+        <DataProvider>
           <StatusBar style="dark" />
           <AppNavigator />
-        </AuthProvider>
-      </DataProvider>
+        </DataProvider>
+      </AuthProvider>
     </SafeAreaProvider>
   );
 
