@@ -17,13 +17,16 @@ export default function AddDogScreen({ navigation }) {
   const [porte, setPorte] = useState('Médio');
   const [idade, setIdade] = useState('');
   const [nivelEnergia, setNivelEnergia] = useState('Médio');
+  const [saving, setSaving] = useState(false);
   const [restricoes, setRestricoes] = useState('');
 
-  function handleSave() {
+  async function handleSave() {
     if (!nome.trim()) return showAlert('Campo obrigatório', 'Informe o nome do cão.');
     if (idade !== '' && (!/^\d{1,2}$/.test(idade))) return showAlert('Idade inválida', 'Informe a idade em anos (número).');
 
-    addDog(user.id, {
+    setSaving(true);
+    try {
+    await addDog(user.id, {
       nome: nome.trim(),
       raca: raca.trim(),
       porte,
@@ -32,6 +35,7 @@ export default function AddDogScreen({ navigation }) {
       restricoes: restricoes.trim(),
     });
     navigation.goBack();
+    } catch (error) { showAlert('Erro ao salvar cão', error.message); } finally { setSaving(false); }
   }
 
   return (
@@ -49,7 +53,7 @@ export default function AddDogScreen({ navigation }) {
 
       <Field label="Restrições de saúde ou comportamento (opcional)" value={restricoes} onChangeText={setRestricoes} multiline />
 
-      <PrimaryButton title="Salvar" onPress={handleSave} />
+      <PrimaryButton title={saving ? 'Salvando...' : 'Salvar'} onPress={handleSave} />
     </ScrollView>
   );
 }
