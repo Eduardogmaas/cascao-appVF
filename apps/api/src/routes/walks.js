@@ -6,8 +6,8 @@ router.use(authenticate);
 
 const createSchema=z.object({
   dogwalkerId:z.string().uuid(), caoId:z.string().uuid(),
-  data:z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/),
-  horaInicio:z.string().regex(/^\\d{2}:\\d{2}$/),
+  data:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  horaInicio:z.string().regex(/^\d{2}:\d{2}$/),
   duracao:z.coerce.number().int().min(10).max(480),
   local:z.string().trim().min(3).max(300),
   exclusividade:z.boolean().default(false),
