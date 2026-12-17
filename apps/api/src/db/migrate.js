@@ -1,7 +1,6 @@
 const path = require('node:path');
-require('dotenv').config({ path: process.env.ENV_FILE || path.resolve(__dirname, '../../../../.env') });
 const fs = require('node:fs');
-const path = require('node:path');
+require('dotenv').config({ path: process.env.ENV_FILE || path.resolve(__dirname, '../../../../.env') });
 const { pool } = require('./pool');
 
 async function migrate() {
@@ -24,7 +23,9 @@ async function migrate() {
     } catch (error) {
       await client.query('ROLLBACK');
       throw error;
-    } finally { client.release(); }
+    } finally {
+      client.release();
+    }
   }
 }
 migrate().then(() => pool.end()).catch((e) => { console.error(e); process.exit(1); });
