@@ -82,7 +82,13 @@ export const authService = {
   },
 
   async getStoredUser() {
+    const token = await AsyncStorage.getItem(TOKEN_KEY);
     const raw = await AsyncStorage.getItem(USER_KEY);
+    // Sessões da antiga demonstração não são tokens JWT válidos da API.
+    if (!token || token.startsWith('mock-token-')) {
+      await AsyncStorage.multiRemove([TOKEN_KEY, USER_KEY]);
+      return null;
+    }
     return raw ? JSON.parse(raw) : null;
   },
 };
