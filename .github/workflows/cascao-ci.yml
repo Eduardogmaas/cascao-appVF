@@ -31,8 +31,8 @@ jobs:
           cat > .env <<EOF
           POSTGRES_DB=cascao_ci
           POSTGRES_USER=cascao_ci
-          POSTGRES_PASSWORD=${{ secrets.GITHUB_TOKEN }}
-          JWT_SECRET=${{ github.run_id }}-${{ github.run_attempt }}-cascao-ci-secret-with-more-than-32-characters
+          POSTGRES_PASSWORD=$(openssl rand -hex 24)
+          JWT_SECRET=$(openssl rand -hex 48)
           JWT_EXPIRES_IN=1h
           DB_PORT=5433
           API_PORT=3000
