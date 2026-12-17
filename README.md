@@ -37,8 +37,8 @@ Após iniciar os serviços, execute:
 docker compose exec api node src/db/seed.js
 ```
 
-- Tutor: `tutor@cascao.com`
-- DogWalker: `dogwalker@cascao.com`
+- Tutor: `tutor@cascao.com` / senha `123456`
+- DogWalker: `dogwalker@cascao.com` / senha `123456`
 
 As contas são apenas para demonstração. Altere as senhas ou remova-as antes de qualquer implantação pública.
 
