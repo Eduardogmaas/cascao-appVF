@@ -46,6 +46,7 @@ As contas são apenas para demonstração. Altere as senhas ou remova-as antes d
 
 ```bash
 cp .env.example .env
+# Para a API executada fora do Docker, ajuste DATABASE_URL para localhost:5432
 npm install
 npm run db:migrate
 npm run dev:api
@@ -59,7 +60,7 @@ npm install
 npx expo start
 ```
 
-Para testar no celular físico, configure `EXPO_PUBLIC_API_URL` com o IP LAN do computador, por exemplo `http://192.168.0.10:3000/api`. Não use localhost no celular. Libere a porta 3000 no firewall e inclua o endereço do Expo em `CORS_ORIGIN`.
+Para executar o Expo localmente, crie também `cascao-app/.env` com `EXPO_PUBLIC_API_URL=http://localhost:3000/api`. Para testar no celular físico, use nesse arquivo o IP LAN do computador, por exemplo `EXPO_PUBLIC_API_URL=http://192.168.0.10:3000/api`; não use localhost no celular. Libere a porta 3000 no firewall e inclua a origem web do Expo em `CORS_ORIGIN`.
 
 ## Funcionalidades ligadas à API
 
