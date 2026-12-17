@@ -33,7 +33,7 @@ router.get('/history',async(req,res,next)=>{
   try{
     const column=req.user.tipo==='tutor'?'p.tutor_id':'p.dogwalker_id';
     const r=await pool.query(`SELECT p.id,p.tutor_id AS "tutorId",p.dogwalker_id AS "dogwalkerId",p.cao_id AS "caoId",
-      c.nome AS "caoNome",c.porte AS "caoPorte",c.nivel_energia AS "caoEnergia",c.restricoes AS "caoRestricoes",tu.nome AS "tutorNome",u.nome AS "dogwalkerNome",p.data_passeio AS data,p.hora_inicio AS "horaInicio",
+      c.nome AS "caoNome",c.porte AS "caoPorte",c.nivel_energia AS "caoEnergia",c.restricoes AS "caoRestricoes",tu.nome AS "tutorNome",u.nome AS "dogwalkerNome",to_char(p.data_passeio,'YYYY-MM-DD') AS data,to_char(p.hora_inicio,'HH24:MI') AS "horaInicio",
       p.duracao_minutos AS duracao,p.local_encontro AS local,p.status,p.exclusividade,p.valor,
       (SELECT json_build_object('nota',a.nota,'comentario',a.comentario) FROM avaliacoes a WHERE a.passeio_id=p.id AND a.autor_id=p.tutor_id) AS "avaliacaoTutor",
       (SELECT json_build_object('nota',a.nota,'comentario',a.comentario) FROM avaliacoes a WHERE a.passeio_id=p.id AND a.autor_id=p.dogwalker_id) AS "avaliacaoDogwalker"
@@ -46,7 +46,7 @@ router.get('/pending',async(req,res,next)=>{
   try{
     if(req.user.tipo!=='dogwalker')return res.status(403).json({ok:false,message:'Apenas DogWalkers'});
     const r=await pool.query(`SELECT p.id,p.tutor_id AS "tutorId",u.nome AS "tutorNome",c.nome AS "caoNome",c.porte AS "caoPorte",
-      p.data_passeio AS data,p.hora_inicio AS "horaInicio",p.duracao_minutos AS duracao,p.local_encontro AS local,p.valor,p.exclusividade,c.nivel_energia AS "caoEnergia",c.restricoes AS "caoRestricoes"
+      to_char(p.data_passeio,'YYYY-MM-DD') AS data,to_char(p.hora_inicio,'HH24:MI') AS "horaInicio",p.duracao_minutos AS duracao,p.local_encontro AS local,p.valor,p.exclusividade,c.nivel_energia AS "caoEnergia",c.restricoes AS "caoRestricoes"
       FROM passeios p JOIN usuarios u ON u.id=p.tutor_id JOIN caes c ON c.id=p.cao_id
       WHERE p.dogwalker_id=$1 AND p.status='pendente' ORDER BY p.data_passeio,p.hora_inicio`,[req.user.id]);
     res.json({ok:true,data:r.rows});
