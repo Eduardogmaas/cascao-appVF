@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
-import { View, ActivityIndicator } from 'react-native';
+import { View, Text, ActivityIndicator } from 'react-native';
+import PrimaryButton from '../components/PrimaryButton';
 
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
@@ -11,12 +12,21 @@ import { colors } from '../constants/theme';
 
 export default function AppNavigator() {
   const { user, loading } = useAuth();
-  const { ready } = useData();
+  const { ready, error, refresh } = useData();
 
   if (loading || !ready) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
+
+  if (user && error) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+        <Text style={{ textAlign: 'center', marginBottom: 16 }}>{error}</Text>
+        <PrimaryButton title="Tentar novamente" onPress={() => refresh().catch(() => {})} />
       </View>
     );
   }
