@@ -8,7 +8,7 @@ async function authenticate(req, res, next) {
     if (!token) return res.status(401).json({ ok: false, message: 'Autenticação necessária' });
     const payload = jwt.verify(token, process.env.JWT_SECRET);
     const result = await pool.query(
-      'SELECT id,nome,email,telefone,tipo FROM usuarios WHERE id=$1',
+      'SELECT id,nome,email,telefone,cidade,tipo FROM usuarios WHERE id=$1',
       [payload.sub]
     );
     if (!result.rowCount) return res.status(401).json({ ok: false, message: 'Sessão inválida' });
