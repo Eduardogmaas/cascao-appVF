@@ -10,7 +10,11 @@ import { colors, spacing, typography } from '../../constants/theme';
 export default function MyDogsScreen({ navigation }) {
   const { user } = useAuth();
   const { dogs, removeDog } = useData();
-  const meus = dogs.filter((d) => d.tutorId === user.id);\n\n  async function handleRemove(id) {\n    try { await removeDog(id); } catch (error) { showAlert('Não foi possível remover o cão', error.message); }\n  }
+  const meus = dogs.filter((d) => d.tutorId === user.id);
+
+  async function handleRemove(id) {
+    try { await removeDog(id); } catch (error) { showAlert('Não foi possível remover o cão', error.message); }
+  }
 
   return (
     <View style={styles.container}>
