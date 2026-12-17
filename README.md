@@ -46,7 +46,7 @@ As contas são apenas para demonstração. Altere as senhas ou remova-as antes d
 
 ```bash
 cp .env.example .env
-# Para a API executada fora do Docker, ajuste DATABASE_URL para localhost:5432
+ # Para a API executada fora do Docker, defina DATABASE_URL no .env apontando para localhost:5432
 npm install
 npm run db:migrate
 npm run dev:api
