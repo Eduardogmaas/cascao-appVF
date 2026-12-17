@@ -27,8 +27,9 @@ router.post('/register', async (req, res, next) => {
   const parsed = registerSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ ok: false, message: parsed.error.issues[0].message });
   const data = parsed.data;
-  const client = await pool.connect();
+  let client;
   try {
+    client = await pool.connect();
     await client.query('BEGIN');
     const inserted = await client.query(
       'INSERT INTO usuarios(nome,email,senha_hash,telefone,cidade,tipo) VALUES($1,$2,$3,$4,$5,$6) RETURNING *',
@@ -56,10 +57,10 @@ router.post('/register', async (req, res, next) => {
     const user = publicUser(userRow);
     res.status(201).json({ ok: true, data: { user, token: tokenFor(user) } });
   } catch (error) {
-    await client.query('ROLLBACK');
+    if (client) { try { await client.query('ROLLBACK'); } catch {} }
     next(error);
   } finally {
-    client.release();
+    if (client) client.release();
   }
 });
 
