@@ -29,6 +29,7 @@ export default function ScheduleWalkScreen({ route, navigation }) {
   const [duracao, setDuracao] = useState(30);
   const [local, setLocal] = useState('');
   const [exclusividade, setExclusividade] = useState(false);
+  const [sending, setSending] = useState(false);
 
   if (!dogWalker) return null;
 
@@ -41,23 +42,26 @@ export default function ScheduleWalkScreen({ route, navigation }) {
     );
   }
 
-  const valorBase = Math.round((dogWalker.precoBase * duracao) / 30);
+  const valorBase = Number(((dogWalker.precoBase * duracao) / 30).toFixed(2));
   const valorTotal = valorBase + (exclusividade ? ADICIONAL_EXCLUSIVIDADE : 0);
 
-  function handleConfirm() {
+  async function handleConfirm() {
     if (!caoId) return showAlert('Selecione o cão', 'Escolha qual cão vai passear.');
     if (!isValidDateISO(data)) return showAlert('Data inválida', 'Use o formato AAAA-MM-DD, por exemplo 2026-11-05.');
     if (data < todayISO()) return showAlert('Data inválida', 'A data do passeio não pode estar no passado.');
     if (!isValidTime(horaInicio)) return showAlert('Horário inválido', 'Use o formato HH:MM, por exemplo 08:30.');
     if (!local.trim()) return showAlert('Local obrigatório', 'Informe o local de encontro.');
 
-    requestWalk(user, {
+    setSending(true);
+    try {
+    await requestWalk(user, {
       dogwalkerId: dogWalkerId, caoId, data, horaInicio, duracao,
       local: local.trim(), exclusividade, valor: valorTotal,
     });
     showAlert('Solicitação enviada!', `Aguardando a confirmação de ${dogWalker.nome}.`);
     navigation.popToTop();
     navigation.navigate('Passeios');
+    } catch (error) { showAlert('Não foi possível solicitar', error.message); } finally { setSending(false); }
   }
 
   return (
@@ -90,7 +94,7 @@ export default function ScheduleWalkScreen({ route, navigation }) {
       <Text style={styles.caption}>O pagamento é combinado diretamente com o DogWalker, fora do app.</Text>
 
       <View style={{ marginTop: spacing.lg }}>
-        <PrimaryButton title="Confirmar solicitação" onPress={handleConfirm} />
+        <PrimaryButton title={sending ? 'Enviando...' : 'Confirmar solicitação'} onPress={handleConfirm} />
       </View>
     </ScrollView>
   );

@@ -4,13 +4,17 @@ import DogCard from '../../components/DogCard';
 import PrimaryButton from '../../components/PrimaryButton';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
-import { confirmAction } from '../../utils/alert';
+import { confirmAction, showAlert } from '../../utils/alert';
 import { colors, spacing, typography } from '../../constants/theme';
 
 export default function MyDogsScreen({ navigation }) {
   const { user } = useAuth();
   const { dogs, removeDog } = useData();
   const meus = dogs.filter((d) => d.tutorId === user.id);
+
+  async function handleRemove(id) {
+    try { await removeDog(id); } catch (error) { showAlert('Não foi possível remover o cão', error.message); }
+  }
 
   return (
     <View style={styles.container}>
@@ -20,7 +24,7 @@ export default function MyDogsScreen({ navigation }) {
         renderItem={({ item }) => (
           <DogCard
             cao={item}
-            onRemove={() => confirmAction('Remover cão', `Remover ${item.nome} da sua lista?`, () => removeDog(item.id))}
+            onRemove={() => confirmAction('Remover cão', `Remover ${item.nome} da sua lista?`, () => handleRemove(item.id))}
           />
         )}
         ListEmptyComponent={<Text style={styles.empty}>Você ainda não cadastrou nenhum cão.</Text>}

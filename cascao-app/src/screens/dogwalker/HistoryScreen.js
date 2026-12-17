@@ -14,6 +14,7 @@ const GRUPOS = [
   { status: 'em_andamento', titulo: 'Em andamento' },
   { status: 'aceito', titulo: 'Confirmados' },
   { status: 'realizado', titulo: 'Realizados' },
+  { status: 'recusado', titulo: 'Solicitações recusadas' },
 ];
 
 export default function DogWalkerWalksScreen() {
@@ -23,10 +24,9 @@ export default function DogWalkerWalksScreen() {
 
   const meus = walks.filter((w) => w.dogwalkerId === user.id);
 
-  function handleReview(walk, nota, comentario) {
-    submitReview(walk.id, 'dogwalker', { nota, comentario });
-    setReviewingId(null);
-    showAlert('Obrigado!', 'Sua avaliação do tutor foi enviada.');
+  async function handleReview(walk, nota, comentario) {
+    try { await submitReview(walk.id, 'dogwalker', { nota, comentario }); setReviewingId(null); showAlert('Obrigado!', 'Sua avaliação do tutor foi enviada.'); }
+    catch (error) { showAlert('Não foi possível avaliar', error.message); }
   }
 
   function renderActions(w) {
@@ -36,11 +36,11 @@ export default function DogWalkerWalksScreen() {
           <View style={{ flex: 1, marginRight: spacing.sm }}>
             <PrimaryButton
               title="Cancelar" variant="danger" small
-              onPress={() => confirmAction('Cancelar passeio', `Cancelar o passeio com ${w.tutorNome}?`, () => setWalkStatus(w.id, 'cancelado'))}
+              onPress={() => confirmAction('Cancelar passeio', `Cancelar o passeio com ${w.tutorNome}?`, async () => { try { await setWalkStatus(w.id, 'cancelado'); } catch (error) { showAlert('Erro ao cancelar', error.message); } })}
             />
           </View>
           <View style={{ flex: 1 }}>
-            <PrimaryButton title="Iniciar passeio" small onPress={() => setWalkStatus(w.id, 'em_andamento')} />
+            <PrimaryButton title="Iniciar passeio" small onPress={async () => { try { await setWalkStatus(w.id, 'em_andamento'); } catch (error) { showAlert('Erro ao iniciar', error.message); } }} />
           </View>
         </View>
       );
@@ -48,7 +48,7 @@ export default function DogWalkerWalksScreen() {
     if (w.status === 'em_andamento') {
       return (
         <View style={{ marginTop: spacing.sm }}>
-          <PrimaryButton title="Finalizar passeio" small onPress={() => setWalkStatus(w.id, 'realizado')} />
+          <PrimaryButton title="Finalizar passeio" small onPress={async () => { try { await setWalkStatus(w.id, 'realizado'); } catch (error) { showAlert('Erro ao finalizar', error.message); } }} />
         </View>
       );
     }

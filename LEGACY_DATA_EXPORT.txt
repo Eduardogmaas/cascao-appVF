@@ -1,0 +1,30 @@
+CasCao - exportacao dos dados demonstrativos anteriores ao DataContext remoto
+
+Chave de armazenamento local anterior: @cascao:data-v1
+
+DOGWALKERS
+1 | Carlos Eduardo | nota 4.8 | 12 avaliacoes | 1.2 km (distancia simulada) | Centro, Dois Vizinhos | R$ 30 | 3 anos cuidando de caes de todos os portes.
+2 | Marina Souza | nota 4.6 | 8 avaliacoes | 2.5 km (distancia simulada) | Zona Norte | R$ 35 | Especialista em caes de grande porte e alta energia.
+3 | Joao Pedro | nota 5.0 | 5 avaliacoes | 0.8 km (distancia simulada) | Centro | R$ 25 | Adestrador com foco em filhotes.
+
+CAO
+ID d-1 | tutor t-1 | Toby | Vira-lata | Medio | 3 anos | energia alta | sem restricoes.
+
+PASSEIO
+ID w-seed-1 | tutor Ana Paula Ramos (t-1) | DogWalker Carlos Eduardo (1) | cao Toby (d-1)
+Data 2026-10-10 | 09:00 | 30 minutos | Praca Central | sem exclusividade
+Valor R$ 30,00 | status realizado
+Avaliacao do tutor: nota 5 - Excelente, o Toby adorou!
+
+CONTAS DE DEMONSTRACAO ANTERIORES
+Tutor: tutor@cascao.com | ID local t-1
+DogWalker: dogwalker@cascao.com | ID local 1
+As credenciais de demonstracao devem ser consultadas no README e trocadas antes de qualquer uso publico.
+
+IMPORTANTE
+Este arquivo preserva os registros de demonstracao definidos no codigo-fonte antigo.
+Registros adicionais criados no aplicativo eram armazenados no AsyncStorage do navegador ou celular,
+na chave @cascao:data-v1. Esses dados permanecem no armazenamento local do dispositivo, mas nao
+estao no GitHub e nao podem ser exportados remotamente por esta integracao.
+Nao limpe os dados do aplicativo nem desinstale-o antes de realizar eventual exportacao manual.
+Os IDs locais antigos nao podem ser inseridos diretamente na nova API, que utiliza UUIDs.
