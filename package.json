@@ -1,0 +1,14 @@
+{
+  "name": "cascao-monorepo",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": ["cascao-app", "apps/api"],
+  "scripts": {
+    "dev:api": "npm run dev -w @cascao/api",
+    "start:mobile": "npm run start -w cascao-app",
+    "web:mobile": "npm run web -w cascao-app",
+    "db:migrate": "npm run migrate -w @cascao/api",
+    "db:seed": "npm run seed -w @cascao/api"
+  },
+  "engines": { "node": ">=20" }
+}
