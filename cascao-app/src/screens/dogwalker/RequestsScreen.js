@@ -40,6 +40,7 @@ export default function RequestsScreen() {
       {pendentes.map((w) => {
         const conflitos = conflitosCom(w);
         const temExclusivoConfirmado = conflitos.some((c) => c.exclusividade);
+        const bloqueadoPorExclusividade = w.exclusividade || temExclusivoConfirmado;
         return (
           <View key={w.id} style={styles.card}>
             <Text style={styles.tutor}>{w.tutorNome} • {w.caoNome}</Text>
@@ -63,7 +64,7 @@ export default function RequestsScreen() {
             {conflitos.length > 0 && (
               <Text style={styles.conflito}>
                 {temExclusivoConfirmado
-                  ? '⚠ Você já tem um passeio EXCLUSIVO confirmado neste horário.'
+                  ? (w.exclusividade ? '⚠ Este pedido exclusivo conflita com outro passeio confirmado.' : '⚠ Já existe um passeio exclusivo confirmado neste horário.')
                   : `Você já tem ${conflitos.length} passeio(s) confirmado(s) neste horário (permitido, a decisão é sua).`}
               </Text>
             )}
@@ -73,7 +74,7 @@ export default function RequestsScreen() {
                 <PrimaryButton title="Recusar" variant="outline" small onPress={() => respond(w, false)} />
               </View>
               <View style={{ flex: 1 }}>
-                <PrimaryButton title="Aceitar" small onPress={() => respond(w, true)} />
+                <PrimaryButton title="Aceitar" small disabled={conflitos.length > 0 && bloqueadoPorExclusividade} onPress={() => respond(w, true)} />
               </View>
             </View>
           </View>
