@@ -16,14 +16,14 @@ export default function RequestsScreen() {
 
   // RN05 — o DogWalker pode aceitar passeios no mesmo horário, a escolha é dele.
   function conflitosCom(walk) {
-    return walks.filter(
-      (w) =>
-        w.id !== walk.id &&
-        w.dogwalkerId === user.id &&
-        ['aceito', 'em_andamento'].includes(w.status) &&
-        w.data === walk.data &&
-        w.horaInicio === walk.horaInicio
-    );
+    const inicio = Date.parse(`${walk.data}T${walk.horaInicio}:00`);
+    const fim = inicio + Number(walk.duracao) * 60000;
+    return walks.filter((w) => {
+      if (w.id === walk.id || w.dogwalkerId !== user.id || !['aceito', 'em_andamento'].includes(w.status)) return false;
+      const outroInicio = Date.parse(`${w.data}T${w.horaInicio}:00`);
+      const outroFim = outroInicio + Number(w.duracao) * 60000;
+      return Number.isFinite(inicio) && Number.isFinite(outroInicio) && inicio < outroFim && outroInicio < fim;
+    });
   }
 
   async function respond(walk, aceitar) {
