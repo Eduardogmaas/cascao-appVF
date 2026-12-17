@@ -40,7 +40,7 @@ export default function DogWalkerProfileScreen({ route, navigation }) {
       <Text style={styles.value}>{dogWalker.experiencia}</Text>
 
       <Text style={styles.label}>Valor base</Text>
-      <Text style={styles.value}>R$ {dogWalker.precoBase},00 por passeio de 30 min (pagamento combinado direto com o DogWalker)</Text>
+      <Text style={styles.value}>R$ {Number(dogWalker.precoBase).toFixed(2)} por passeio de 30 min (pagamento combinado direto com o DogWalker)</Text>
 
       <Text style={[styles.label, { marginTop: spacing.lg }]}>Avaliações recentes</Text>
       {avaliacoes.length === 0 ? (
