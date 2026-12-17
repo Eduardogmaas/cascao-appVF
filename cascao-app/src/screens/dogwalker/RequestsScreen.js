@@ -26,9 +26,11 @@ export default function RequestsScreen() {
     );
   }
 
-  function respond(walk, aceitar) {
-    setWalkStatus(walk.id, aceitar ? 'aceito' : 'recusado');
-    showAlert(aceitar ? 'Passeio aceito!' : 'Passeio recusado', aceitar ? 'O tutor será avisado da confirmação.' : undefined);
+  async function respond(walk, aceitar) {
+    try {
+      await setWalkStatus(walk.id, aceitar ? 'aceito' : 'recusado');
+      showAlert(aceitar ? 'Passeio aceito!' : 'Passeio recusado', aceitar ? 'A solicitação foi atualizada.' : undefined);
+    } catch (error) { showAlert('Não foi possível responder', error.message); }
   }
 
   return (
