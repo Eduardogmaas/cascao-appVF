@@ -11,7 +11,7 @@ import DogWalkerTabNavigator from './DogWalkerTabNavigator';
 import { colors } from '../constants/theme';
 
 export default function AppNavigator() {
-  const { user, loading } = useAuth();
+  const { user, loading, logout } = useAuth();
   const { ready, error, refresh } = useData();
 
   if (loading || !ready) {
@@ -27,6 +27,8 @@ export default function AppNavigator() {
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
         <Text style={{ textAlign: 'center', marginBottom: 16 }}>{error}</Text>
         <PrimaryButton title="Tentar novamente" onPress={() => refresh().catch(() => {})} />
+        <View style={{ height: 12 }} />
+        <PrimaryButton title="Sair e entrar novamente" variant="outline" onPress={() => logout()} />
       </View>
     );
   }
