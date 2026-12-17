@@ -7,7 +7,7 @@ Aplicativo Expo (Android/Web), API REST Node.js/Express e PostgreSQL. O frontend
 - Docker Desktop + Docker Compose v2 (recomendado).
 - Para desenvolvimento local: Node.js 20+ e PostgreSQL 15+.
 
-## Inicialização completa
+## Inicialização com Docker
 
 1. Copie `.env.example` para `.env`.
 2. Altere `POSTGRES_PASSWORD` e `JWT_SECRET` para valores fortes (JWT com pelo menos 32 caracteres).
@@ -19,7 +19,15 @@ docker compose ps
 docker compose logs -f api
 ```
 
-Acesse o app web em http://localhost:8080, a API em http://localhost:3000/health e o PostgreSQL em localhost:5432. Os dados persistem no volume `cascao_pgdata`.
+Acesse o app web em http://localhost:8080, a API em http://localhost:3000/health e o PostgreSQL em localhost:5432. Os dados do PostgreSQL persistem no volume `cascao_pgdata`.
+
+### Serviços do Docker Compose
+
+- **db:** PostgreSQL 16 Alpine, volume persistente e healthcheck com `pg_isready`.
+- **api:** Node.js 22 Alpine, API Express na porta 3000. Aguarda o banco ficar saudável, executa as migrações SQL e inicia o servidor. Healthcheck em `/health`.
+- **web:** compila o Expo para web e serve os arquivos estáticos por Nginx na porta 8080. A URL pública da API é configurada em tempo de build por `EXPO_PUBLIC_API_URL`.
+
+Para parar sem apagar os dados: `docker compose down`. Para apagar também o banco persistido: `docker compose down -v` (isso elimina os registros; use com cuidado).
 
 ## Contas de demonstração
 
@@ -29,10 +37,10 @@ Após iniciar os serviços, execute:
 docker compose exec api node src/db/seed.js
 ```
 
-- Tutor: tutor@cascao.com / 123456
-- DogWalker: dogwalker@cascao.com / 123456
+- Tutor: `tutor@cascao.com`
+- DogWalker: `dogwalker@cascao.com`
 
-Contas demonstrativas devem ser removidas ou ter suas senhas alteradas antes de implantação pública.
+As contas são apenas para demonstração. Altere as senhas ou remova-as antes de qualquer implantação pública.
 
 ## Desenvolvimento local
 
@@ -51,20 +59,27 @@ npm install
 npx expo start
 ```
 
-Para testar no celular físico, configure `EXPO_PUBLIC_API_URL` com o IP LAN do computador, por exemplo `http://192.168.0.10:3000/api`. Não use localhost no celular. Libere a porta 3000 no firewall.
+Para testar no celular físico, configure `EXPO_PUBLIC_API_URL` com o IP LAN do computador, por exemplo `http://192.168.0.10:3000/api`. Não use localhost no celular. Libere a porta 3000 no firewall e inclua o endereço do Expo em `CORS_ORIGIN`.
 
-## Estrutura
+## Funcionalidades ligadas à API
 
-- `cascao-app/`: aplicativo Expo original (Android e Web).
-- `apps/api/`: API REST, autenticação JWT, validação Zod, autorização por perfil e migrações SQL.
-- `docker-compose.yml`: frontend web, API e PostgreSQL com healthchecks e volume persistente.
+- Cadastro e login de tutor e DogWalker, com cidade obrigatória.
+- Cadastro, listagem e remoção dos cães do tutor.
+- Listagem de DogWalkers da mesma cidade do tutor; não há busca por GPS, distância ou geocodificação nesta versão.
+- Perfil do DogWalker com cidade, área de atuação, experiência, preço base e avaliações.
+- Disponibilidade semanal do DogWalker.
+- Solicitação, aceite/recusa, cancelamento, início e finalização de passeios.
+- Histórico dos dois perfis e avaliações após a conclusão.
 
-## Rotas
+O preço é apenas uma informação do passeio. **Não há processamento de pagamentos no aplicativo**: tutor e DogWalker combinam o pagamento diretamente entre si. Verificação documental e notificações push também ficam para trabalhos futuros.
+
+## Rotas principais
 
 - `POST /api/auth/register`, `POST /api/auth/login`
 - `GET/POST/DELETE /api/dogs` (JWT; tutor)
-- `GET /api/dogwalkers/search?lat=&lng=&raioKm=`
+- `GET /api/dogwalkers` (JWT; DogWalkers da mesma cidade do tutor)
 - `GET /api/dogwalkers/:id`
+- `GET/PUT /api/dogwalkers/availability` (JWT; DogWalker)
 - `POST /api/walks`, `GET /api/walks/history`, `GET /api/walks/pending`
 - `PUT /api/walks/:id/respond` (decision: accept/reject)
 - `PUT /api/walks/:id/start`, `finish`, `cancel`
@@ -72,6 +87,10 @@ Para testar no celular físico, configure `EXPO_PUBLIC_API_URL` com o IP LAN do 
 
 As respostas seguem `{ ok: true, data: ... }`; erros seguem `{ ok: false, message }`.
 
+## Dados anteriores do DataContext
+
+O inventário dos registros demonstrativos definidos no DataContext anterior está em `LEGACY_DATA_EXPORT.txt`. Registros adicionais criados em instalações locais eram mantidos no AsyncStorage do respectivo navegador/celular, na chave `@cascao:data-v1`; eles não são armazenados no GitHub e precisam ser exportados do dispositivo antes de limpar os dados do app. A nova versão usa UUIDs do PostgreSQL, portanto IDs locais antigos não devem ser enviados diretamente à API.
+
 ## Segurança e operação
 
-Não versione `.env`, credenciais, tokens ou dados pessoais reais. A API usa bcrypt, JWT, Helmet, CORS configurável, rate limit no login/cadastro, consultas parametrizadas, validação de entrada e verificação de propriedade/perfil. Antes de produção, configure HTTPS, backups, política de retenção, logs/monitoramento e gestão de segredos. O fluxo operacional de verificação documental de DogWalkers, pagamentos e notificações ainda exige implementação.
+Não versione `.env`, credenciais, tokens ou dados pessoais reais. A API usa bcrypt, JWT, Helmet, CORS configurável, rate limit no login/cadastro, consultas parametrizadas, validação de entrada e verificação de propriedade/perfil. Antes de produção, configure HTTPS, backups, política de retenção, logs/monitoramento e gestão de segredos.
