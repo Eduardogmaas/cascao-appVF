@@ -1,7 +1,4 @@
-// Configuração geral do app.
-//
-// USE_MOCK = true  -> o app funciona sozinho (modo demonstração): login, cadastro,
-//                     cães, passeios e avaliações ficam salvos no navegador.
-// USE_MOCK = false -> o app tenta falar com o backend (cascao-api) em API_URL.
-export const USE_MOCK = true;
-export const API_URL = 'http://localhost:3000';
+// Endpoints públicos do aplicativo. Em celular físico, use o IP LAN do computador.
+// EXPO_PUBLIC_API_URL é injetada no bundle web/mobile durante o build.
+export const USE_MOCK = false;
+export const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api';
