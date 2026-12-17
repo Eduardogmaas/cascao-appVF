@@ -64,7 +64,8 @@ async function transition(req,res,next,from,to,role){
   try{
     if(role&&req.user.tipo!==role)return res.status(403).json({ok:false,message:'Perfil sem permissão'});
     const owner=req.user.tipo==='tutor'?'tutor_id':'dogwalker_id';
-    const r=await pool.query('UPDATE passeios SET status=$1 WHERE id=$2 AND '+owner+'=$3 AND status=$4 RETURNING id,status',[to,req.params.id,req.user.id,from]);
+    const condition=Array.isArray(from)?'status = ANY($4::varchar[])':'status = $4';
+    const r=await pool.query('UPDATE passeios SET status=$1 WHERE id=$2 AND '+owner+'=$3 AND '+condition+' RETURNING id,status',[to,req.params.id,req.user.id,from]);
     if(!r.rowCount)return res.status(409).json({ok:false,message:'Passeio não encontrado ou transição inválida'});
     res.json({ok:true,data:r.rows[0]});
   }catch(e){next(e);}
