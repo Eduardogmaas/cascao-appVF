@@ -19,7 +19,7 @@ docker compose ps
 docker compose logs -f api
 ```
 
-Acesse o app web em http://localhost:8080, a API em http://localhost:3000/health e o PostgreSQL em localhost:5433. Os dados do PostgreSQL persistem no volume `cascao_pgdata`.
+Acesse o app web em http://localhost:8080, a API em http://localhost:3000/health e o PostgreSQL em localhost:5433. As portas podem ser alteradas por `WEB_PORT`, `API_PORT` e `DB_PORT` no arquivo `.env`; se mudar a porta pública da API, ajuste também `EXPO_PUBLIC_API_URL`. Os dados do PostgreSQL persistem no volume `cascao_pgdata`.
 
 ### Serviços do Docker Compose
 
@@ -94,4 +94,4 @@ O inventário dos registros demonstrativos definidos no DataContext anterior est
 
 ## Segurança e operação
 
-Não versione `.env`, credenciais, tokens ou dados pessoais reais. A API usa bcrypt, JWT, Helmet, CORS configurável, rate limit no login/cadastro, consultas parametrizadas, validação de entrada e verificação de propriedade/perfil. Antes de produção, configure HTTPS, backups, política de retenção, logs/monitoramento e gestão de segredos.
+Não versione `.env`, credenciais, tokens ou dados pessoais reais. A API usa bcrypt, JWT, Helmet, CORS configurável, rate limit no login/cadastro, consultas parametrizadas, validação de entrada, verificação de propriedade/perfil e bloqueio transacional para evitar conflitos de reservas exclusivas. Antes de produção, configure HTTPS, backups, política de retenção, logs/monitoramento e gestão de segredos.
