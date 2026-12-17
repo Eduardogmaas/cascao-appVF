@@ -21,13 +21,12 @@ export default function HistoryScreen() {
     .sort((a, b) => `${b.data} ${b.horaInicio}`.localeCompare(`${a.data} ${a.horaInicio}`));
 
   function handleCancel(walk) {
-    confirmAction('Cancelar passeio', `Cancelar o passeio com ${walk.dogwalkerNome}?`, () => setWalkStatus(walk.id, 'cancelado'));
+    confirmAction('Cancelar passeio', `Cancelar o passeio com ${walk.dogwalkerNome}?`, async () => { try { await setWalkStatus(walk.id, 'cancelado'); } catch (error) { showAlert('Erro ao cancelar', error.message); } });
   }
 
-  function handleReview(walk, nota, comentario) {
-    submitReview(walk.id, 'tutor', { nota, comentario });
-    setReviewingId(null);
-    showAlert('Obrigado!', 'Sua avaliação foi enviada.');
+  async function handleReview(walk, nota, comentario) {
+    try { await submitReview(walk.id, 'tutor', { nota, comentario }); setReviewingId(null); showAlert('Obrigado!', 'Sua avaliação foi enviada.'); }
+    catch (error) { showAlert('Não foi possível avaliar', error.message); }
   }
 
   return (
