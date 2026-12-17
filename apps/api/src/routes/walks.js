@@ -143,7 +143,7 @@ router.get('/pending', async (req, res, next) => {
 
 router.put('/:id/respond', async (req, res, next) => {
   if (req.user.tipo !== 'dogwalker') return res.status(403).json({ ok: false, message: 'Apenas DogWalkers podem responder' });
-  const decision = req.body.decision;
+  const decision = req.body?.decision;
   if (!['accept', 'reject'].includes(decision)) return res.status(400).json({ ok: false, message: 'decision deve ser accept ou reject' });
 
   let client;
