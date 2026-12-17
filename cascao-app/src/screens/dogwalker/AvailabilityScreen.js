@@ -1,23 +1,30 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Switch, ScrollView } from 'react-native';
 import PrimaryButton from '../../components/PrimaryButton';
 import { showAlert } from '../../utils/alert';
+import { useData } from '../../context/DataContext';
 import { colors, spacing, typography, radius } from '../../constants/theme';
 
 const DIAS_SEMANA = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
 
 export default function AvailabilityScreen() {
+  const { getAvailability, saveAvailability } = useData();
+  const [loading, setLoading] = useState(true);
   const [disponibilidade, setDisponibilidade] = useState({
     Segunda: true, Terça: true, Quarta: true, Quinta: true, Sexta: true, Sábado: false, Domingo: false,
   });
+
+  useEffect(() => { getAvailability().then(value => setDisponibilidade({Segunda:value.segunda,Terça:value.terca,Quarta:value.quarta,Quinta:value.quinta,Sexta:value.sexta,Sábado:value.sabado,Domingo:value.domingo})).catch(e => showAlert('Erro ao carregar',e.message)).finally(()=>setLoading(false)); }, [getAvailability]);
 
   function toggleDia(dia) {
     setDisponibilidade((prev) => ({ ...prev, [dia]: !prev[dia] }));
   }
 
   function handleSave() {
-    // Com o backend ativo, aqui entra PUT /dogwalkers/availability.
-    showAlert('Disponibilidade salva', 'Seus dias disponíveis foram atualizados.');
+    const keys={Segunda:'segunda',Terça:'terca',Quarta:'quarta',Quinta:'quinta',Sexta:'sexta',Sábado:'sabado',Domingo:'domingo'};
+    saveAvailability(Object.fromEntries(Object.entries(disponibilidade).map(([k,v])=>[keys[k],v])))
+      .then(()=>showAlert('Disponibilidade salva','Seus dias disponíveis foram atualizados.'))
+      .catch(e=>showAlert('Erro ao salvar',e.message));
   }
 
   return (
@@ -32,7 +39,7 @@ export default function AvailabilityScreen() {
       ))}
 
       <View style={{ marginTop: spacing.lg }}>
-        <PrimaryButton title="Salvar disponibilidade" onPress={handleSave} />
+        <PrimaryButton title={loading ? 'Carregando...' : 'Salvar disponibilidade'} onPress={handleSave} disabled={loading} />
       </View>
     </ScrollView>
   );
