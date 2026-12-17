@@ -68,7 +68,7 @@ Para executar o Expo localmente, crie também `cascao-app/.env` com `EXPO_PUBLIC
 - Cadastro, listagem e remoção dos cães do tutor.
 - Listagem de DogWalkers da mesma cidade do tutor; não há busca por GPS, distância ou geocodificação nesta versão.
 - Perfil do DogWalker com cidade, área de atuação, experiência, preço base e avaliações.
-- Disponibilidade semanal do DogWalker, validada pela API tanto na solicitação quanto no aceite.
+- Disponibilidade semanal do DogWalker (dias úteis ativos por padrão), validada pela API tanto na solicitação quanto no aceite.
 - Solicitação, aceite/recusa, cancelamento, início e finalização de passeios, com validação de propriedade e transições permitidas.
 - Conflitos de horário são verificados no servidor: passeios comuns podem coincidir conforme a regra da interface; um passeio exclusivo impede sobreposição com outros passeios confirmados.
 - O valor é calculado pela API a partir do preço-base cadastrado e da duração, com adicional fixo de R$ 15,00 para exclusividade.
