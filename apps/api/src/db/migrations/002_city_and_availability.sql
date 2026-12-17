@@ -7,7 +7,7 @@ ALTER TABLE dogwalkers ADD COLUMN IF NOT EXISTS preco_base NUMERIC(8,2) NOT NULL
 ALTER TABLE disponibilidades ADD COLUMN IF NOT EXISTS disponivel BOOLEAN NOT NULL DEFAULT TRUE;
 
 -- Bancos antigos exigiam hora_inicio/hora_fim; agora a disponibilidade e por dia.
-DO $
+DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='disponibilidades' AND column_name='hora_inicio') THEN
     ALTER TABLE disponibilidades ALTER COLUMN hora_inicio DROP NOT NULL;
@@ -15,9 +15,8 @@ BEGIN
   IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='disponibilidades' AND column_name='hora_fim') THEN
     ALTER TABLE disponibilidades ALTER COLUMN hora_fim DROP NOT NULL;
   END IF;
-END $;
+END $$;
 
--- A nova tela trabalha com um estado por dia, sem faixas de horario.
 DELETE FROM disponibilidades a USING disponibilidades b
 WHERE a.dogwalker_id=b.dogwalker_id AND a.dia_semana=b.dia_semana AND a.id>b.id;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_disponibilidade_dia ON disponibilidades(dogwalker_id,dia_semana);
