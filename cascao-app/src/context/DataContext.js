@@ -65,8 +65,10 @@ export function DataProvider({children}){
  const submitReview=useCallback(async(id,autorTipo,{nota,comentario})=>{
   const token=await authService.getToken();await api.post('/walks/'+id+'/review',{nota,comentario},token);await refresh();
  },[refresh]);
+ const getAvailability=useCallback(async()=>{const token=await authService.getToken();return api.get('/dogwalkers/availability',token);},[]);
+ const saveAvailability=useCallback(async(value)=>{const token=await authService.getToken();return api.put('/dogwalkers/availability',value,token);},[]);
  const resetData=useCallback(()=>refresh(),[refresh]);
- const value=useMemo(()=>({...data,ready,error,refresh,addDog,removeDog,requestWalk,setWalkStatus,submitReview,resetData}),[data,ready,error,refresh,addDog,removeDog,requestWalk,setWalkStatus,submitReview,resetData]);
+ const value=useMemo(()=>({...data,ready,error,refresh,addDog,removeDog,requestWalk,setWalkStatus,submitReview,getAvailability,saveAvailability,resetData}),[data,ready,error,refresh,addDog,removeDog,requestWalk,setWalkStatus,submitReview,getAvailability,saveAvailability,resetData]);
  return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }
 export function useData(){const ctx=useContext(DataContext);if(!ctx)throw new Error('useData precisa ser usado dentro de um DataProvider');return ctx;}
