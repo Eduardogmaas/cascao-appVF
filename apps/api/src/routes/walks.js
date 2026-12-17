@@ -42,7 +42,7 @@ async function availabilityFor(client, dogwalkerId, date) {
 
 async function overlappingWalks(client, dogwalkerId, date, time, duration, excludeId) {
   const result = await client.query(
-    "SELECT id, exclusividade FROM passeios WHERE dogwalker_id=$1 AND data_passeio=$2 AND status IN ('aceito','em_andamento') AND data_passeio BETWEEN ($2::date - 1) AND ($2::date + 1) AND ($5::uuid IS NULL OR id<>$5) AND (data_passeio + hora_inicio, data_passeio + hora_inicio + duracao_minutos * INTERVAL '1 minute') OVERLAPS ($2::date + $3::time, $2::date + $3::time + $4 * INTERVAL '1 minute')",
+    "SELECT id, exclusividade FROM passeios WHERE dogwalker_id=$1 AND status IN ('aceito','em_andamento') AND data_passeio BETWEEN ($2::date - 1) AND ($2::date + 1) AND ($5::uuid IS NULL OR id<>$5) AND (data_passeio + hora_inicio, data_passeio + hora_inicio + duracao_minutos * INTERVAL '1 minute') OVERLAPS ($2::date + $3::time, $2::date + $3::time + $4 * INTERVAL '1 minute')",
     [dogwalkerId, date, time, duration, excludeId || null]
   );
   return result.rows;
@@ -54,7 +54,9 @@ router.post('/', async (req, res, next) => {
   if (req.user.tipo !== 'tutor') return res.status(403).json({ ok: false, message: 'Apenas tutores podem solicitar passeios' });
 
   const data = parsed.data;
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const todayParts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const todayValues = Object.fromEntries(todayParts.map((part) => [part.type, part.value]));
+  const today = todayValues.year + '-' + todayValues.month + '-' + todayValues.day;
   if (data.data < today) return res.status(400).json({ ok: false, message: 'A data do passeio não pode estar no passado' });
   const client = await pool.connect();
   try {
