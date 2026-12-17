@@ -18,13 +18,13 @@ export default function DogWalkerCard({ dogWalker, onPress }) {
         <View style={styles.ratingRow}>
           <RatingStars value={dogWalker.notaMedia} />
           <Text style={styles.ratingText}>
-            {dogWalker.notaMedia.toFixed(1)} ({dogWalker.totalAvaliacoes})
+            {Number(dogWalker.notaMedia).toFixed(1)} ({Number(dogWalker.totalAvaliacoes || 0)})
           </Text>
         </View>
         <Text style={styles.area}>{dogWalker.areaAtuacao}</Text>
       </View>
       <View style={{ alignItems: 'flex-end' }}>
-        <Text style={styles.distancia}>{dogWalker.distanciaKm.toFixed(1)} km</Text>
+        <Text style={styles.distancia}>{dogWalker.cidade}</Text>
         <Text style={styles.preco}>a partir de R$ {dogWalker.precoBase}</Text>
       </View>
     </Pressable>
